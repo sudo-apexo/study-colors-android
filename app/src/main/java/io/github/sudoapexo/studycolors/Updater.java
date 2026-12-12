@@ -28,6 +28,22 @@ final class Updater {
 
     private static final String RELEASE_URL =
             "https://api.github.com/repos/sudo-apexo/study-colors-android/releases/tags/latest";
+    private static final String APK_URL =
+            "https://github.com/sudo-apexo/study-colors-android/releases/download/latest/StudyColors.apk";
+    private static final String BUILD_TXT_URL =
+            "https://github.com/sudo-apexo/study-colors-android/releases/download/latest/build.txt";
+    private static final String RELEASE_PAGE_URL =
+            "https://github.com/sudo-apexo/study-colors-android/releases/tag/latest";
+
+    private static HttpURLConnection open(String u, int timeout) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+        c.setConnectTimeout(timeout);
+        c.setReadTimeout(timeout);
+        c.setUseCaches(false);
+        c.setRequestProperty("User-Agent", "StudyColors-Android");
+        return c;
+    }
+
     private static final Pattern BUILD = Pattern.compile("build:\\s*(\\d+)");
 
     private final Activity activity;
@@ -77,41 +93,43 @@ final class Updater {
         report("checking", null);
         new Thread(() -> {
             try {
-                JSONObject json = null;
-                Exception last = null;
-                for (int attempt = 0; attempt < 3 && json == null; attempt++) {
+                // GitHub's API allows only 60 requests an hour per IP address, and phones on mobile data often
+                // share one, so it can answer 403. Fall back to plain download links, which have no such limit.
+                int remote = -1;
+                String url = APK_URL;
+                String why = "";
+                try {
+                    HttpURLConnection c = open(RELEASE_URL, 12000);
+                    c.setRequestProperty("Accept", "application/vnd.github+json");
+                    int code = c.getResponseCode();
+                    if (code != 200) throw new Exception("http " + code);
+                    JSONObject json = new JSONObject(read(c.getInputStream()));
+                    Matcher m = BUILD.matcher(json.optString("body", ""));
+                    remote = m.find() ? Integer.parseInt(m.group(1)) : 0;
+                } catch (Exception e) {
+                    why = String.valueOf(e.getMessage());
+                }
+                if (remote < 0) {
                     try {
-                        HttpURLConnection c = (HttpURLConnection) new URL(RELEASE_URL).openConnection();
-                        c.setConnectTimeout(12000);
-                        c.setReadTimeout(12000);
-                        c.setUseCaches(false);
-                        c.setRequestProperty("Accept", "application/vnd.github+json");
-                        c.setRequestProperty("User-Agent", "StudyColors-Android");
-                        if (c.getResponseCode() != 200) throw new Exception("http " + c.getResponseCode());
-                        json = new JSONObject(read(c.getInputStream()));
-                    } catch (Exception e) {
-                        last = e;
-                        Thread.sleep(700);
-                    }
+                        HttpURLConnection c = open(BUILD_TXT_URL, 12000);
+                        if (c.getResponseCode() == 200) remote = Integer.parseInt(read(c.getInputStream()).trim());
+                    } catch (Exception ignored) { }
                 }
-                if (json == null) throw last != null ? last : new Exception("no data");
-                Matcher m = BUILD.matcher(json.optString("body", ""));
-                int remote = m.find() ? Integer.parseInt(m.group(1)) : 0;
-                String url = null;
-                JSONArray assets = json.optJSONArray("assets");
-                for (int i = 0; assets != null && i < assets.length(); i++) {
-                    JSONObject a = assets.getJSONObject(i);
-                    if ("StudyColors.apk".equals(a.optString("name"))) {
-                        url = a.optString("browser_download_url");
-                    }
+                if (remote < 0) {
+                    try {
+                        HttpURLConnection c = open(RELEASE_PAGE_URL, 15000);
+                        if (c.getResponseCode() == 200) {
+                            Matcher m = BUILD.matcher(read(c.getInputStream()));
+                            if (m.find()) remote = Integer.parseInt(m.group(1));
+                        }
+                    } catch (Exception ignored) { }
                 }
-                if (url == null || !url.startsWith("https://github.com/sudo-apexo/")) {
-                    throw new Exception("no apk");
-                }
+                if (remote < 0) throw new Exception(why.isEmpty() ? "no data" : why);
                 downloadUrl = url;
                 report(remote > installedBuild() ? "available" : "current", "build:" + remote);
             } catch (Exception e) {
-                report("error", "code:'check'");
+                String d = String.valueOf(e.getMessage()).replaceAll("[^A-Za-z0-9 .:_-]", "");
+                report("error", "code:'check',detail:'" + d + "'");
             } finally {
                 busy = false;
             }

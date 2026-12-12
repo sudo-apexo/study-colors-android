@@ -75,4 +75,5 @@ jobs:
           gh release edit latest --notes "The newest build of the app. Open Settings > About in the app and tap Update now, or download StudyColors.apk.
 
           build: ${{ github.run_number }}"
-          gh release upload latest StudyColors.apk --clobber
+          echo "${{ github.run_number }}" > build.txt
+          gh release upload latest StudyColors.apk build.txt --clobber

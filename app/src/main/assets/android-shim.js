@@ -79,7 +79,7 @@
     else if (u.state === "ready") setUp("available", v + "Downloaded. Tap Update now, then Install.", "Update now", false);
     else if (u.state === "permission") setUp("available", v + "Allow installs from Study Colors on the screen that opened, then come back and tap Update now.", "Update now", false);
     else if (u.state === "installing") setUp("available", v + "Tap Install on the Android screen.", "Update now", false);
-    else { upAuto = false; setUp("idle", v + (u.code === "download" ? "The download failed. Tap to try again." : "Could not reach GitHub. Check your connection."), "Check for updates", false); }
+    else { upAuto = false; setUp("idle", v + (u.code === "download" ? "The download failed. Tap to try again." : "Could not reach GitHub" + (u.detail ? " (" + u.detail + ")" : "") + ". Check your connection and tap again."), "Check for updates", false); }
   };
   function addUpdateRow() {
     var about = document.getElementById("aboutLine");
