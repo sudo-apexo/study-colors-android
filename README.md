@@ -99,3 +99,7 @@ study-colors-android/
 ├── app/build.gradle, build.gradle, settings.gradle, gradle.properties
 └── study-colors.keystore     Signing key for personal installs (not for the Play Store)
 ```
+
+## Privacy
+
+No ads, analytics or tracking. Data stays on the phone unless you sign in (optional). Full policy, terms and contact: https://sudo-apexo.github.io/study-colors/legal.html

@@ -297,6 +297,16 @@ kbd{font:inherit;font-size:calc(12px*var(--ts));padding:2px 8px;border:1px solid
 .acct-msg{margin:0;font-size:calc(12px*var(--ts));line-height:calc(18px*var(--ts));overflow-wrap:anywhere;color:var(--on-surface-variant)}
 .acct-msg.err{color:var(--error)}
 .acct-links{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:calc(12px*var(--ts));line-height:calc(18px*var(--ts));color:var(--on-surface-variant);cursor:pointer}
+.agree input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--primary)}
+.agree a,.legal-links a,.notice a{color:var(--primary);text-underline-offset:2px}
+.legal-links{margin:0;font-size:calc(12px*var(--ts));line-height:calc(20px*var(--ts));display:flex;flex-wrap:wrap;gap:2px 14px}
+.notice{position:fixed;z-index:11;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 32px));
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:calc(16px*var(--rs));
+  background:var(--sc-highest,var(--surface));color:var(--on-surface);border:1px solid var(--outline-variant);box-shadow:0 6px 24px rgba(0,0,0,.18);
+  font-size:calc(13px*var(--ts));line-height:calc(19px*var(--ts))}
+.notice[hidden]{display:none}
+.notice p{margin:0;flex:1 1 240px}
 .divider{display:flex;align-items:center;gap:12px;color:var(--on-surface-variant);font-size:calc(12px*var(--ts));margin-bottom:14px}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--outline-variant)}
 .acct-id{display:flex;align-items:center;gap:16px;min-width:0}
@@ -933,6 +943,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
       <button class="btn tonal state" id="resetLook" type="button">Reset appearance</button>
     </div>
     <p class="acct-msg" id="aboutLine"></p>
+    <p class="legal-links" id="legalLinks"><a href="https://sudo-apexo.github.io/study-colors/legal.html#privacy" target="_blank" rel="noopener">Privacy policy</a><a href="https://sudo-apexo.github.io/study-colors/legal.html#terms" target="_blank" rel="noopener">Terms of service</a><a href="https://sudo-apexo.github.io/study-colors/legal.html#cookies" target="_blank" rel="noopener">Cookies and storage</a><a href="https://sudo-apexo.github.io/study-colors/legal.html#refunds" target="_blank" rel="noopener">Refunds</a><a href="https://sudo-apexo.github.io/study-colors/legal.html#about" target="_blank" rel="noopener">Contact</a></p>
   </section>
 
   <div class="actions"><button class="btn state" id="setClose" type="button">Done</button></div>
@@ -984,6 +995,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
       <input id="acctPw" type="password" autocomplete="current-password" placeholder=" ">
       <label for="acctPw">Password</label>
     </div>
+    <label class="agree" id="acctAgreeWrap" hidden><input type="checkbox" id="acctAgree"><span>I am 16 or older (or I have a parent's or guardian's permission) and I accept the <a href="https://sudo-apexo.github.io/study-colors/legal.html#terms" target="_blank" rel="noopener">Terms</a> and the <a href="https://sudo-apexo.github.io/study-colors/legal.html#privacy" target="_blank" rel="noopener">Privacy policy</a>.</span></label>
     <p class="acct-msg" id="acctMsg" role="alert" hidden></p>
     <button class="btn filled block state" id="acctSubmit" type="submit">Sign in</button>
     <div class="acct-links">
@@ -993,6 +1005,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     <div id="acctGoogleWrap" hidden>
       <div class="divider">or</div>
       <button class="btn outlined block state" id="acctGoogle" type="button">Continue with Google</button>
+      <p class="acct-msg" id="acctGoogleNote" hidden>By continuing with Google you confirm you are 16 or older and accept the <a href="https://sudo-apexo.github.io/study-colors/legal.html#terms" target="_blank" rel="noopener">Terms</a> and <a href="https://sudo-apexo.github.io/study-colors/legal.html#privacy" target="_blank" rel="noopener">Privacy policy</a>.</p>
     </div>
     <button class="btn state" id="acctNotNow" type="button">Not now</button>
   </form>
@@ -1011,8 +1024,15 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     <button class="btn outlined block state" id="acctRetry" type="button" hidden>Try syncing again</button>
     <button class="btn outlined block state" id="acctAdd" type="button">Add another account</button>
     <button class="btn outlined block state" id="acctOut" type="button">Sign out</button>
+    <p class="acct-msg" id="acctDelMsg" hidden>This permanently deletes your account and the subjects saved in the cloud. Subjects already on this device are kept.</p>
+    <button class="btn error state block" id="acctDelete" type="button">Delete my account</button>
     <div class="actions"><button class="btn state" id="acctClose" type="button">Close</button></div>
   </div>
+</div>
+
+<div class="notice" id="storeNote" role="region" aria-label="Storage notice" hidden>
+  <p>Study Colors saves your subjects and settings on this device. It uses no cookies, no ads and no tracking. <a href="https://sudo-apexo.github.io/study-colors/legal.html#cookies" target="_blank" rel="noopener">Learn more</a></p>
+  <button class="btn filled state" id="storeOk" type="button">Got it</button>
 </div>
 
 <script src="firebase-config.js"></script>
@@ -2234,7 +2254,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
 
   /* ---------- settings screen ---------- */
   var settingsDlg = $("settings");
-  var APP_VERSION = "1.18.1";
+  var APP_VERSION = "1.19.0";
   function radioBtn(cls, label, checked, onPick, extra){
     var b = el("button", cls + " state");
     b.type = "button";
@@ -2639,7 +2659,12 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     n.style.cursor = "pointer";
     n.addEventListener("click", goHome);
   });
-  if (ht){ ht.setAttribute("role","link"); ht.tabIndex = 0; ht.addEventListener("keydown", function(e){ if (e.key === "Enter") goHome(); }); }
+  if (ht){
+    // The heading stays a heading; the link role goes on a span inside it (a heading cannot be a link itself).
+    var hl = document.createElement("span"); hl.setAttribute("role","link"); hl.tabIndex = 0; hl.textContent = ht.textContent;
+    hl.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); goHome(); } });
+    ht.textContent = ""; ht.appendChild(hl);
+  }
 
   /* ---------- sidebar shortcuts: same actions as the Settings buttons ---------- */
   (function(){
@@ -2779,6 +2804,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     if (c === "auth/too-many-requests") return "Too many attempts. Wait a few minutes and try again.";
     if (c === "auth/network-request-failed") return "No internet connection.";
     if (c === "auth/operation-not-allowed") return "This sign-in method is not turned on in Firebase yet.";
+    if (c === "auth/requires-recent-login") return "For your safety, sign out, sign in again, and then delete your account straight away.";
     if (c === "auth/user-disabled") return "This account has been disabled.";
     if (c === "auth/account-exists-with-different-credential") return "This email is already used with another sign-in method. Sign in with that one.";
     if (c === "auth/invalid-api-key" || c === "auth/api-key-not-valid.-please-pass-a-valid-api-key.") return "The Firebase settings in firebase-config.js are not right.";
@@ -2850,11 +2876,20 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     else if (m === "signup"){ a.textContent = "I already have an account"; b.hidden = true; }
     else { a.textContent = "Back to sign in"; b.hidden = true; }
     $("acctGoogleWrap").hidden = !(googleAvailable() && m !== "reset");
+    $("acctAgreeWrap").hidden = m !== "signup";
+    $("acctGoogleNote").hidden = m !== "signin";
     [acctEmail, acctPw, $("acctSubmit"), a, b, $("acctGoogle"), $("acctNotNow")].forEach(function(x){ x.disabled = acct.busy; });
+    $("acctAgree").disabled = acct.busy;
+    if (m === "signup" && !$("acctAgree").checked) $("acctGoogle").disabled = true;
     acctShow("acctForm");
   }
 
+  $("acctAgree").addEventListener("change", function(){
+    if (acct.mode === "signup" && !acct.busy) $("acctGoogle").disabled = !this.checked;
+  });
   function openAccount(){
+    $("acctAgree").checked = false;
+    disarmDelete();
     acct.mode = "signin";
     acct.busy = false;
     setAcctMsg("");
@@ -2863,6 +2898,16 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     openOverlay(accountDlg, first);
   }
   syncEl.addEventListener("click", openAccount);
+  (function(){
+    var KEY = "study-colors-storage-notice", seen = false;
+    try { seen = localStorage.getItem(KEY) === "1"; } catch(e){}
+    var n = $("storeNote");
+    if (!seen) n.hidden = false;
+    $("storeOk").addEventListener("click", function(){
+      n.hidden = true;
+      try { localStorage.setItem(KEY, "1"); } catch(e){}
+    });
+  })();
   $("acctSetupClose").addEventListener("click", closeOverlay);
   $("acctNotNow").addEventListener("click", closeOverlay);
   $("acctClose").addEventListener("click", closeOverlay);
@@ -2870,6 +2915,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
   $("acctRetry").addEventListener("click", function(){ restartSync(); setSync("syncing"); });
 
   function switchMode(next){
+    $("acctAgree").checked = false;
     acct.mode = next;
     setAcctMsg("");
     renderAccount();
@@ -2888,6 +2934,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     if (mode !== "reset"){
       if (!pw){ setAcctMsg("Enter your password.", "err"); acctPw.focus(); return; }
       if (mode === "signup" && pw.length < 6){ setAcctMsg("Choose a password with at least 6 characters.", "err"); acctPw.focus(); return; }
+      if (mode === "signup" && !$("acctAgree").checked){ setAcctMsg("Please confirm your age and accept the Terms and Privacy policy to create an account.", "err"); $("acctAgree").focus(); return; }
     }
     acct.busy = true;
     setAcctMsg("");
@@ -3014,6 +3061,34 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     };
     if (SS) SS.signOut().then(done, done); else done();
   }
+  var delTimer = null;
+  function disarmDelete(){
+    clearTimeout(delTimer);
+    var b = $("acctDelete"); b.classList.remove("armed"); b.textContent = "Delete my account"; $("acctDelMsg").hidden = true;
+  }
+  $("acctDelete").addEventListener("click", function(){
+    var b = $("acctDelete");
+    if (!b.classList.contains("armed")){
+      b.classList.add("armed"); b.textContent = "Tap again to delete permanently"; $("acctDelMsg").hidden = false;
+      delTimer = setTimeout(disarmDelete, 6000);
+      return;
+    }
+    disarmDelete();
+    if (!SS || !SS.deleteAccount) return;
+    b.disabled = true;
+    var who = sync.user;
+    stopSync(); // so the cloud copy is not written back while it is being erased
+    SS.deleteAccount().then(function(){
+      b.disabled = false;
+      if (openNode === accountDlg) closeOverlay();
+      toast("Your account and cloud data were deleted. Your subjects stay on this device.");
+    }, function(err){
+      b.disabled = false;
+      if (who) startSync(who);
+      if (openNode === accountDlg){ renderAccount(); $("acctSyncErr").textContent = friendlyAuthError(err); $("acctSyncErr").hidden = false; }
+      else toast(friendlyAuthError(err));
+    });
+  });
   $("acctOut").addEventListener("click", function(){ leaveAccount("acctOut", false); });
   $("acctAdd").addEventListener("click", function(){ leaveAccount("acctAdd", true); });
 
