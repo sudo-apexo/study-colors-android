@@ -559,7 +559,7 @@ body::before{
   :root[data-nav="side"] .appbar .gutter{transition:opacity 180ms var(--ease) 90ms,visibility 0s linear 0s;min-width:calc(var(--navw) - 0px)}
   :root[data-nav="side"][data-navhide="1"] .appbar .gutter{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 120ms var(--ease),visibility 0s linear 120ms}
   :root[data-nav="side"] main.gutter{transition:margin-left 280ms var(--ease)}
-  :root[data-nav="side"] .fab{overflow:hidden;white-space:nowrap;justify-content:flex-start;padding:0 0 0 12px;gap:14px;border-radius:calc(24px*var(--rs));transition:width 280ms var(--ease)}
+  :root[data-nav="side"] .fab{overflow:hidden;white-space:nowrap;justify-content:flex-start;padding:0 0 0 12px;gap:14px;border-radius:calc(24px*var(--rs));transition:width 280ms var(--ease),translate .35s cubic-bezier(.2,.9,.25,1.2)}
   .navbtn{display:none}
   :root[data-nav="side"] .navbtn{display:grid;place-items:center;position:fixed;z-index:9;width:44px;height:44px;border-radius:calc(16px*var(--rs));color:var(--on-surface-variant);background:transparent}
   :root[data-nav="side"] .navbtn svg{width:24px;height:24px;fill:currentColor}
@@ -760,6 +760,56 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
 [data-motion="reduced"] .ctx{animation:none}
 .tile .cname{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 .tile .cname .lvl{font-size:calc(11px*var(--ts));font-weight:500;opacity:.85;letter-spacing:.01em}
+/* ---- motion pack: squash toggle, hold to confirm, magnetic button, pill glide, button-to-bar, search expand, skeleton reveal, velocity tilt, liquid slosh ---- */
+.switch::after{transition:left 300ms cubic-bezier(.3,1.25,.5,1),width 300ms var(--ease),height 300ms var(--ease),margin-top 300ms var(--ease),background 150ms var(--ease)}
+.switch.sq::after{animation:knobSquash .36s cubic-bezier(.3,.9,.4,1)}
+.switch.sq.to-on::after{transform-origin:0 50%}
+.switch.sq.to-off::after{transform-origin:100% 50%}
+@keyframes knobSquash{0%{transform:scale(1,1)}38%{transform:scale(1.75,.84)}100%{transform:scale(1,1)}}
+
+.hold{position:relative;overflow:hidden;isolation:isolate;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.hold::before,.state.hold::before{opacity:1!important;content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--error) 28%,transparent);transform:scaleX(var(--hold,0));transform-origin:0 50%;transition:transform .45s var(--ease)}
+.state.hold.holding::before{transition:none}
+.state.hold.holdok::before{background:var(--error);transition:none}
+.hold.holdok{color:var(--on-error)}
+
+.fab,.mag-l{will-change:translate}
+.fab{translate:var(--mx,0px) var(--my,0px);transition:translate .35s cubic-bezier(.2,.9,.25,1.2),box-shadow 180ms var(--ease)}
+.mag-l{display:inline-block;translate:var(--lx,0px) var(--ly,0px);transition:translate .35s cubic-bezier(.2,.9,.25,1.2)}
+.fab.mag-on,.fab.mag-on .mag-l{transition-duration:.12s}
+
+.seg{position:relative}
+.seg.glide button[aria-checked="true"]{background:transparent}
+.seg .seg-pill{position:absolute;top:0;bottom:0;background:var(--primary-container);z-index:0;pointer-events:none}
+.seg.glide button{z-index:1}
+
+.btn.btnprog{height:10px;min-height:0;padding:0;color:transparent!important;font-size:0;border-radius:5px;position:relative;overflow:hidden;min-width:var(--bw,120px);transition:height .3s var(--ease),border-radius .3s var(--ease),padding .3s var(--ease)}
+.btn.btnprog::before,.btn.state.btnprog::before{opacity:1!important;content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);background:var(--primary);border-radius:5px;transition:width .12s linear}
+.btn.btnprog.indet::before{width:38%;left:-38%;animation:progSlide 1s ease-in-out infinite}
+@keyframes progSlide{0%{left:-38%}100%{left:100%}}
+.btn{transition:height .3s var(--ease),border-radius .3s var(--ease),padding .3s var(--ease),background-color .15s var(--ease)}
+
+.search{max-width:100%;overflow:hidden;transition:max-width .42s cubic-bezier(.3,.8,.25,1),padding .3s var(--ease),gap .3s var(--ease)}
+.search.fold{max-width:48px;padding:0 12px;gap:0;cursor:pointer}
+.search input{transition:opacity .25s .12s var(--ease)}
+.search.fold input{opacity:0;pointer-events:none;flex:0 0 0;min-width:0;width:0}
+.search svg{transition:transform .42s cubic-bezier(.3,1.3,.4,1)}
+.search.fold svg{transform:rotate(-12deg)}
+
+.reveal{-webkit-mask-image:linear-gradient(100deg,#000 0,#000 34%,transparent 56%,transparent 100%);mask-image:linear-gradient(100deg,#000 0,#000 34%,transparent 56%,transparent 100%);-webkit-mask-size:320% 100%;mask-size:320% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:revealSweep .85s cubic-bezier(.4,.1,.3,1) both}
+@keyframes revealSweep{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+
+.drag-ghost{position:fixed;z-index:400;margin:0;pointer-events:none;will-change:transform;box-shadow:0 22px 40px -10px rgba(0,0,0,.45);opacity:.96}
+.drag-ghost .tile{pointer-events:none;transform:none!important}
+
+.tile.slosh{background:var(--pbg,var(--bg))!important}
+.tile.slosh>*{position:relative;z-index:2}
+.tile.slosh::before,.tile.state.slosh::before{opacity:1!important;content:"";position:absolute;left:-12%;right:-12%;bottom:-10%;height:135%;z-index:1;background:var(--bg);border-radius:50% 50% 0 0/16% 16% 0 0;transform-origin:50% 100%;animation:sloshUp 1.15s cubic-bezier(.25,.7,.3,1) both}
+@keyframes sloshUp{0%{transform:translateY(100%) rotate(-7deg)}40%{transform:translateY(-3%) rotate(5deg)}58%{transform:translateY(2%) rotate(-3.5deg)}74%{transform:translateY(-1%) rotate(2deg)}88%{transform:translateY(.4%) rotate(-.8deg)}100%{transform:translateY(0) rotate(0)}}
+.ctx button.it.cur{background:color-mix(in srgb,var(--primary) 14%,transparent);font-weight:600}
+.ctx button.it .tick{margin-left:auto;width:18px;height:18px;flex:none}
+@media (prefers-reduced-motion:reduce){.switch.sq::after,.tile.slosh::before,.reveal{animation:none!important}}
+[data-motion="reduced"] .switch.sq::after,[data-motion="reduced"] .tile.slosh::before,[data-motion="reduced"] .reveal{animation:none!important}
 </style>
 
 <header class="appbar">
@@ -933,7 +983,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     </div>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
     <div class="set-btns">
-      <button class="btn error state" id="wipeBtn" type="button">Delete all subjects</button>
+      <button class="btn error state" id="wipeBtn" type="button">Hold to delete all subjects</button>
     </div>
   </section>
 
@@ -1024,8 +1074,8 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     <button class="btn outlined block state" id="acctRetry" type="button" hidden>Try syncing again</button>
     <button class="btn outlined block state" id="acctAdd" type="button">Add another account</button>
     <button class="btn outlined block state" id="acctOut" type="button">Sign out</button>
-    <p class="acct-msg" id="acctDelMsg" hidden>This permanently deletes your account and the subjects saved in the cloud. Subjects already on this device are kept.</p>
-    <button class="btn error state block" id="acctDelete" type="button">Delete my account</button>
+    <p class="acct-msg" id="acctDelMsg">Deleting is permanent: your account and the subjects saved in the cloud are erased. Subjects already on this device are kept. Press and hold the button below to confirm.</p>
+    <button class="btn error state block" id="acctDelete" type="button">Hold to delete my account</button>
     <div class="actions"><button class="btn state" id="acctClose" type="button">Close</button></div>
   </div>
 </div>
@@ -1037,6 +1087,190 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
 
 <script src="firebase-config.js"></script>
 <script src="study-sync.js"></script>
+<script>
+/* Small motion helpers that need nothing from the app: they only look at the page. */
+(function(){
+  "use strict";
+  function reduced(){
+    return document.documentElement.getAttribute("data-motion") === "reduced" ||
+      (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  window.__motionReduced = reduced;
+
+  /* Hold to confirm: fills while held, drains back if let go early. Keyboard: hold Enter or Space.
+     Screen readers send a plain click instead, so that falls back to a two-step confirm. */
+  window.__hold = function(btn, ms, onDone, onPlainClick){
+    var t0 = 0, raf = 0, active = false, lastInput = 0;
+    function set(p){ btn.style.setProperty("--hold", p); }
+    function frame(){
+      if (!active) return;
+      var p = Math.min(1, (performance.now() - t0) / ms);
+      set(p);
+      if (p >= 1){
+        active = false;
+        btn.classList.remove("holding"); btn.classList.add("holdok");
+        setTimeout(function(){ btn.classList.remove("holdok"); set(0); }, 420);
+        onDone();
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function start(){
+      if (active || btn.disabled) return;
+      active = true; lastInput = Date.now(); t0 = performance.now();
+      btn.classList.add("hold", "holding");
+      raf = requestAnimationFrame(frame);
+    }
+    function stop(){
+      if (!active) return;
+      active = false; cancelAnimationFrame(raf);
+      btn.classList.remove("holding"); set(0);
+    }
+    btn.classList.add("hold");
+    btn.addEventListener("pointerdown", function(e){ if (e.button === 0) start(); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function(n){ btn.addEventListener(n, stop); });
+    btn.addEventListener("keydown", function(e){ if ((e.key === "Enter" || e.key === " ") && !e.repeat){ e.preventDefault(); start(); } });
+    btn.addEventListener("keyup", function(e){ if (e.key === "Enter" || e.key === " ") stop(); });
+    btn.addEventListener("blur", stop);
+    btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    btn.addEventListener("click", function(){
+      if (Date.now() - lastInput < 2500) return;   // came from a real press or key: handled above
+      if (onPlainClick) onPlainClick();
+    });
+  };
+
+  /* Toggle squash: the knob stretches as it slides and lands round. */
+  document.addEventListener("click", function(e){
+    var sw = e.target.closest && e.target.closest(".switch");
+    if (!sw || reduced()) return;
+    setTimeout(function(){
+      sw.classList.remove("sq", "to-on", "to-off");
+      void sw.offsetWidth;
+      sw.classList.add("sq", sw.getAttribute("aria-checked") === "true" ? "to-on" : "to-off");
+      setTimeout(function(){ sw.classList.remove("sq", "to-on", "to-off"); }, 420);
+    }, 0);
+  });
+
+  /* Magnetic button: the button leans toward the pointer and its label leans further. */
+  function magnet(){
+    var fab = document.getElementById("addBtn");
+    if (!fab || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    var lab = document.createElement("span"); lab.className = "mag-l";
+    for (var i = fab.childNodes.length - 1; i >= 0; i--){
+      var n = fab.childNodes[i];
+      if (n.nodeType === 3 && n.textContent.trim()){ lab.textContent = n.textContent.trim(); fab.replaceChild(lab, n); break; }
+    }
+    document.addEventListener("pointermove", function(e){
+      if (reduced() || getComputedStyle(fab).display === "none"){ return; }
+      var r = fab.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var reach = 90, inX = Math.abs(dx) < r.width / 2 + reach, inY = Math.abs(dy) < r.height / 2 + reach;
+      if (inX && inY){
+        fab.classList.add("mag-on");
+        fab.style.setProperty("--mx", Math.max(-9, Math.min(9, dx * 0.16)) + "px");
+        fab.style.setProperty("--my", Math.max(-8, Math.min(8, dy * 0.26)) + "px");
+        lab.style.setProperty("--lx", Math.max(-8, Math.min(8, dx * 0.12)) + "px");
+        lab.style.setProperty("--ly", Math.max(-5, Math.min(5, dy * 0.2)) + "px");
+      } else if (fab.classList.contains("mag-on")){
+        fab.classList.remove("mag-on");
+        ["--mx", "--my"].forEach(function(p){ fab.style.removeProperty(p); });
+        ["--lx", "--ly"].forEach(function(p){ lab.style.removeProperty(p); });
+      }
+    });
+  }
+
+  /* Pill glide: the selected pill's front edge moves first and the back edge catches up. */
+  function glide(seg){
+    var pill = null, animate = false;
+    function place(){
+      var cur = seg.querySelector('[aria-checked="true"]');
+      if (!cur || !seg.clientWidth){ if (pill) pill.style.opacity = "0"; animate = false; return; }
+      seg.classList.add("glide");
+      var l = cur.offsetLeft, r = seg.clientWidth - (cur.offsetLeft + cur.offsetWidth);
+      if (!pill || pill.parentNode !== seg){
+        if (!pill){ pill = document.createElement("span"); pill.className = "seg-pill"; pill.setAttribute("aria-hidden", "true"); }
+        seg.insertBefore(pill, seg.firstChild);
+        pill.style.left = l + "px"; pill.style.right = r + "px"; pill.style.opacity = "1"; animate = true; return;
+      }
+      var fromL = parseFloat(getComputedStyle(pill).left) || 0, fromR = parseFloat(getComputedStyle(pill).right) || 0;
+      var wasHidden = pill.style.opacity === "0";
+      pill.style.opacity = "1";
+      pill.getAnimations().forEach(function(a){ a.cancel(); });
+      pill.style.left = l + "px"; pill.style.right = r + "px";
+      if (!animate || wasHidden || reduced() || (fromL === l && fromR === r) || !pill.animate){ animate = true; return; }
+      var right = l > fromL;
+      var fast = { duration: 230, easing: "cubic-bezier(.3,.9,.3,1)", fill: "none" };
+      var slow = { duration: 430, delay: 60, easing: "cubic-bezier(.3,.8,.3,1)", fill: "none" };
+      pill.animate([{ left: fromL + "px" }, { left: l + "px" }], right ? slow : fast);
+      pill.animate([{ right: fromR + "px" }, { right: r + "px" }], right ? fast : slow);
+    }
+    var queued = false;
+    function soon(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; place(); }); }
+    new MutationObserver(soon).observe(seg, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-checked"] });
+    if (window.ResizeObserver) new ResizeObserver(function(){ animate = false; soon(); }).observe(seg);
+    soon();
+  }
+
+  /* Button to bar: Export backup turns into a progress bar while the file is made, then turns back. */
+  function barButton(){
+    document.addEventListener("click", function(e){
+      var b = e.target.closest && e.target.closest("#exportBtn");
+      if (!b || b.classList.contains("btnprog") || reduced()) return;
+      var label = b.textContent;
+      b.style.setProperty("--bw", b.offsetWidth + "px");
+      b.style.setProperty("--p", "0");
+      b.classList.add("btnprog");
+      var t0 = performance.now(), dur = 800;
+      (function step(){
+        var p = Math.min(1, (performance.now() - t0) / dur);
+        b.style.setProperty("--p", String(1 - Math.pow(1 - p, 2)));
+        if (p < 1) return requestAnimationFrame(step);
+        setTimeout(function(){
+          b.classList.remove("btnprog");
+          b.textContent = "Saved";
+          setTimeout(function(){ b.textContent = label; b.style.removeProperty("--p"); }, 1300);
+        }, 150);
+      })();
+    }, true);
+  }
+
+  /* The sign-in button becomes a bar while the account is being checked, then turns back. */
+  function busyBar(){
+    var b = document.getElementById("acctSubmit");
+    if (!b) return;
+    var label = null;
+    new MutationObserver(function(){
+      var busy = b.disabled && /please wait/i.test(b.textContent) && !reduced();
+      if (busy && !b.classList.contains("btnprog")){
+        b.style.setProperty("--bw", b.offsetWidth + "px");
+        b.classList.add("btnprog", "indet");
+      } else if (!busy && b.classList.contains("btnprog") && b.classList.contains("indet")){
+        b.classList.remove("btnprog", "indet");
+      }
+    }).observe(b, { attributes: true, attributeFilter: ["disabled"], childList: true, characterData: true, subtree: true });
+  }
+
+  /* Search expand: a round icon that unrolls into the field when used, and folds back when empty. */
+  function searchExpand(){
+    var box = document.querySelector(".toolbar .search"), inp = document.getElementById("searchInput");
+    if (!box || !inp) return;
+    function sync(){ box.classList.toggle("fold", document.activeElement !== inp && !inp.value); }
+    inp.addEventListener("focus", sync); inp.addEventListener("blur", sync); inp.addEventListener("input", sync);
+    inp.addEventListener("keydown", function(e){ if (e.key === "Escape" && !inp.value) inp.blur(); });
+    box.addEventListener("click", function(){ inp.focus(); });
+    new MutationObserver(sync).observe(inp, { attributes: true, attributeFilter: ["value"] });
+    sync();
+  }
+
+  function init(){
+    magnet(); barButton(); busyBar(); searchExpand();
+    var segs = document.querySelectorAll(".seg"); for (var i = 0; i < segs.length; i++) glide(segs[i]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+
 <script>
 (function(){
   "use strict";
@@ -1104,6 +1338,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
 
   /* ---------- state ---------- */
   var state = null;      // { subjects:[{id,name,color,ex?}], seeded:bool }
+  var wasSkel = false;
   var bootSkel = true;   // brief skeleton on first paint
   var booted = false;    // true once we know what to show
   var dirty = false;     // user changed something this visit
@@ -1449,8 +1684,18 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
   }
   function setColor(id, key){
     var s = findSubject(id); if (!s) return;
+    var prev = BYKEY[s.color];
     s.color = key; s.t = Date.now();
     commit();
+    // Liquid slosh: the new color pours in over the old one, sloshes and settles.
+    if (BYKEY[key] && !(window.__motionReduced && window.__motionReduced())){
+      var t = grid.querySelector('.tile[data-id="' + id + '"]');
+      if (t){
+        t.style.setProperty("--pbg", prev ? prev.bg : "color-mix(in srgb, var(--on-surface) 12%, var(--sc-high))");
+        t.classList.add("slosh");
+        setTimeout(function(){ t.classList.remove("slosh"); t.style.removeProperty("--pbg"); }, 1250);
+      }
+    }
   }
   function saveSheetFields(){
     if (!activeId) return;
@@ -1609,7 +1854,16 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
       emptystate.hidden = true;
       for (var k = 0; k < 6; k++){ var sk = el("li", "skel-tile"); sk.setAttribute("aria-hidden","true"); sk.appendChild(el("i")); sk.appendChild(el("b")); grid.appendChild(sk); }
       grid.setAttribute("aria-busy","true");
+      wasSkel = true;
       return;
+    }
+    if (wasSkel){
+      wasSkel = false;
+      if (!(window.__motionReduced && window.__motionReduced())){
+        var ov = $("overview"), sl = [ov, grid];
+        sl.forEach(function(n){ n.classList.add("reveal"); });
+        setTimeout(function(){ sl.forEach(function(n){ n.classList.remove("reveal"); }); }, 900);
+      }
     }
     grid.removeAttribute("aria-busy");
     if (!booted){
@@ -1918,12 +2172,22 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
 
   /* ---------- search, sort, filter ---------- */
   searchInput.addEventListener("input", function(){ query = searchInput.value; render(); });
+  // The sort menu opens from the button itself and grows out of it.
   sortBtn.addEventListener("click", function(){
-    var i = 0;
-    for (var k = 0; k < SORTS.length; k++) if (SORTS[k][0] === prefs.sort) i = k;
-    prefs.sort = SORTS[(i + 1) % SORTS.length][0];
-    savePrefs();
-    render();
+    if (!ctx.hidden && ctx.dataset.kind === "sort"){ closeCtx(); return; }
+    ctx.textContent = "";
+    SORTS.forEach(function(o){
+      ctxItem(o[1], "sort", function(){ prefs.sort = o[0]; savePrefs(); render(); });
+      var it = ctx.lastChild;
+      if (prefs.sort === o[0]){ it.classList.add("cur"); it.setAttribute("aria-current", "true"); }
+    });
+    var r = sortBtn.getBoundingClientRect();
+    showCtx(r.left, r.bottom + 6);
+    ctx.dataset.kind = "sort";
+    var left = parseFloat(ctx.style.left) || 0, top = parseFloat(ctx.style.top) || 0;
+    ctx.style.setProperty("--ox", Math.max(0, r.left + r.width / 2 - left) + "px");
+    ctx.style.setProperty("--oy", (r.bottom + 6 > top + 2 ? 0 : Math.max(0, r.top + r.height / 2 - top)) + "px");
+    sortBtn.setAttribute("aria-haspopup", "menu");
   });
   legend.addEventListener("click", function(e){
     var c = e.target.closest(".chip"); if (!c) return;
@@ -2156,8 +2420,50 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     if (!li || !li.hasAttribute("data-drag")) return;
     press = { id: liId(li), x: e.clientX, y: e.clientY, active: false, over: null };
   });
+  /* Velocity tilt: a copy of the tile follows the pointer and swings with how fast it is dragged. */
+  var ghost = null, gx = 0, gy = 0, gTargetX = 0, gTargetY = 0, gRot = 0, gVel = 0, gLastX = 0, gLastT = 0, gRaf = 0, gOffX = 0, gOffY = 0;
+  function ghostStart(src, e){
+    if (window.__motionReduced && window.__motionReduced()) return;
+    var r = src.getBoundingClientRect();
+    var copy = src.cloneNode(true);
+    copy.removeAttribute("data-id"); copy.tabIndex = -1;
+    copy.style.width = "100%"; copy.style.height = "100%";
+    ghost = document.createElement("div");           // same kind of box as the grid's <li>, so the tile's sizes match
+    ghost.className = "drag-ghost"; ghost.setAttribute("aria-hidden", "true");
+    ghost.style.cssText = "container-type:inline-size;border-radius:" + getComputedStyle(src).borderRadius + ";width:" + r.width + "px;height:" + r.height + "px;left:0;top:0";
+    ghost.appendChild(copy);
+    gOffX = e.clientX - r.left; gOffY = e.clientY - r.top;
+    gx = gTargetX = r.left; gy = gTargetY = r.top; gRot = 0; gVel = 0; gLastX = e.clientX; gLastT = performance.now();
+    document.body.appendChild(ghost);
+    (function loop(){
+      if (!ghost) return;
+      gx += (gTargetX - gx) * 0.35; gy += (gTargetY - gy) * 0.35;
+      gVel *= 0.88;                                   // velocity fades when the pointer stops
+      var want = Math.max(-22, Math.min(22, gVel * 14));
+      gRot += (want - gRot) * 0.18;                    // the swing lags behind, then settles
+      ghost.style.transform = "translate(" + gx.toFixed(1) + "px," + gy.toFixed(1) + "px) rotate(" + gRot.toFixed(2) + "deg) scale(1.04)";
+      gRaf = requestAnimationFrame(loop);
+    })();
+  }
+  function ghostMove(e){
+    if (!ghost) return;
+    var now = performance.now(), dt = Math.max(8, now - gLastT);
+    gVel = (e.clientX - gLastX) / dt * 0.6 + gVel * 0.4;
+    gLastX = e.clientX; gLastT = now;
+    gTargetX = e.clientX - gOffX; gTargetY = e.clientY - gOffY;
+  }
+  function ghostEnd(){
+    if (!ghost) return;
+    cancelAnimationFrame(gRaf);
+    var g = ghost; ghost = null;
+    g.style.transition = "transform .22s cubic-bezier(.3,1.3,.5,1),opacity .22s";
+    g.style.transform = "translate(" + gx.toFixed(1) + "px," + gy.toFixed(1) + "px) rotate(0deg) scale(1)";
+    g.style.opacity = "0";
+    setTimeout(function(){ if (g.parentNode) g.parentNode.removeChild(g); }, 240);
+  }
   function endPress(cancelled){
     if (!press) return;
+    ghostEnd();
     var p = press; press = null;
     clearDragClasses();
     document.body.classList.remove("dragging-now");
@@ -2174,8 +2480,10 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
       press.active = true;
       var src = grid.querySelector('.tile[data-id="' + press.id + '"]');
       if (src) src.parentElement.classList.add("dragging");
+      if (src) ghostStart(src, e);
       document.body.classList.add("dragging-now");
     }
+    ghostMove(e);
     var under = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null;
     var li = under && under.closest ? under.closest(".grid li") : null;
     var target = li ? liId(li) : null;
@@ -2254,7 +2562,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
 
   /* ---------- settings screen ---------- */
   var settingsDlg = $("settings");
-  var APP_VERSION = "1.19.0";
+  var APP_VERSION = "1.20.0";
   function radioBtn(cls, label, checked, onPick, extra){
     var b = el("button", cls + " state");
     b.type = "button";
@@ -2271,7 +2579,8 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     if (key === "theme") applyTheme(); else applyLook();
   }
   function fillSeg(id, items, key){
-    var box = $(id); box.textContent = "";
+    var box = $(id);
+    Array.prototype.slice.call(box.querySelectorAll("button")).forEach(function(x){ box.removeChild(x); });   // keep the sliding pill
     items.forEach(function(it){
       var b = radioBtn("", it[1], prefs[key] === it[0], function(){ pick(key, it[0]); }, function(x){ x.textContent = it[1]; });
       box.appendChild(b);
@@ -2738,20 +3047,24 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
   var wipeTimer = null;
   function disarmWipe(){
     clearTimeout(wipeTimer);
-    var b = $("wipeBtn"); b.classList.remove("armed"); b.textContent = "Delete all subjects";
+    var b = $("wipeBtn"); b.classList.remove("armed"); b.textContent = "Hold to delete all subjects";
   }
-  $("wipeBtn").addEventListener("click", function(){
-    var b = $("wipeBtn");
-    if (!b.classList.contains("armed")){
-      b.classList.add("armed"); b.textContent = "Tap again to delete everything";
-      wipeTimer = setTimeout(disarmWipe, 3500);
-      return;
-    }
+  function wipeNow(){
     disarmWipe();
     state.subjects = [];
     commit();
     closeOverlay();
     toast("All subjects deleted", "Undo", undo);
+  }
+  // Press and hold to confirm. A screen reader's plain click falls back to "activate twice".
+  window.__hold($("wipeBtn"), 1100, wipeNow, function(){
+    var b = $("wipeBtn");
+    if (!b.classList.contains("armed")){
+      b.classList.add("armed"); b.textContent = "Activate again to delete everything";
+      wipeTimer = setTimeout(disarmWipe, 3500);
+      return;
+    }
+    wipeNow();
   });
   $("helpBtn").addEventListener("click", function(){ if (openNode === settingsDlg) closeOverlay(); });
 
@@ -3064,15 +3377,10 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
   var delTimer = null;
   function disarmDelete(){
     clearTimeout(delTimer);
-    var b = $("acctDelete"); b.classList.remove("armed"); b.textContent = "Delete my account"; $("acctDelMsg").hidden = true;
+    var b = $("acctDelete"); b.classList.remove("armed"); b.textContent = "Hold to delete my account";
   }
-  $("acctDelete").addEventListener("click", function(){
+  function deleteAccountNow(){
     var b = $("acctDelete");
-    if (!b.classList.contains("armed")){
-      b.classList.add("armed"); b.textContent = "Tap again to delete permanently"; $("acctDelMsg").hidden = false;
-      delTimer = setTimeout(disarmDelete, 6000);
-      return;
-    }
     disarmDelete();
     if (!SS || !SS.deleteAccount) return;
     b.disabled = true;
@@ -3088,6 +3396,15 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
       if (openNode === accountDlg){ renderAccount(); $("acctSyncErr").textContent = friendlyAuthError(err); $("acctSyncErr").hidden = false; }
       else toast(friendlyAuthError(err));
     });
+  }
+  window.__hold($("acctDelete"), 1400, deleteAccountNow, function(){
+    var b = $("acctDelete");
+    if (!b.classList.contains("armed")){
+      b.classList.add("armed"); b.textContent = "Activate again to delete permanently";
+      delTimer = setTimeout(disarmDelete, 6000);
+      return;
+    }
+    deleteAccountNow();
   });
   $("acctOut").addEventListener("click", function(){ leaveAccount("acctOut", false); });
   $("acctAdd").addEventListener("click", function(){ leaveAccount("acctAdd", true); });
@@ -3166,7 +3483,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     ctx.appendChild(b);
   }
   function ctxSep(){ var d = document.createElement("div"); d.className = "sep"; ctx.appendChild(d); }
-  function closeCtx(){ ctx.hidden = true; ctx.textContent = ""; }
+  function closeCtx(){ ctx.hidden = true; ctx.textContent = ""; delete ctx.dataset.kind; }
   function showCtx(x, y){
     ctx.hidden = false;
     var w = ctx.offsetWidth, h = ctx.offsetHeight, vw = innerWidth, vh = innerHeight;
@@ -3226,7 +3543,11 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
     var tile = t.closest && t.closest(".tile");
     if (tile && tile.dataset.id) subjectMenu(tile.dataset.id, e.clientX, e.clientY); else pageMenu(e.clientX, e.clientY);
   });
-  document.addEventListener("pointerdown", function(e){ if (!ctx.hidden && !ctx.contains(e.target)) closeCtx(); }, true);
+  document.addEventListener("pointerdown", function(e){
+    if (ctx.hidden || ctx.contains(e.target)) return;
+    if (ctx.dataset.kind === "sort" && e.target.closest && e.target.closest("#sortBtn")) return;   // the button toggles it itself
+    closeCtx();
+  }, true);
   window.addEventListener("blur", closeCtx);
   window.addEventListener("resize", closeCtx);
   window.addEventListener("scroll", closeCtx, true);
