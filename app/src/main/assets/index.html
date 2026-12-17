@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="android-shim.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; media-src data: blob:; connect-src https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 </head>
 <body>
 <title>Study Colors</title>
@@ -1364,9 +1365,10 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
   function sanitize(d, fromCloud){
     if (!d || !Array.isArray(d.subjects)) return null;
     var out = [], seenIds = {};
-    d.subjects.forEach(function(s){
+    d.subjects.slice(0, 1000).forEach(function(s){
       if (!s || typeof s.name !== "string") return;
-      var id = String(s.id || uid());
+      var id = String(s.id || "");
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) id = uid();   // ids end up in selectors: keep them plain
       if (seenIds[id]) return;
       seenIds[id] = true;
       var o = { id: id, name: s.name.slice(0,80), color: BYKEY[s.color] ? s.color : "" };
@@ -2562,7 +2564,7 @@ html.themeswap *,html.themeswap *::before,html.themeswap *::after{transition:non
 
   /* ---------- settings screen ---------- */
   var settingsDlg = $("settings");
-  var APP_VERSION = "1.20.0";
+  var APP_VERSION = "1.20.1";
   function radioBtn(cls, label, checked, onPick, extra){
     var b = el("button", cls + " state");
     b.type = "button";

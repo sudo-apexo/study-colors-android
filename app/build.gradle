@@ -12,17 +12,17 @@ android {
         targetSdk 35
         // Every build on GitHub gets a higher number, so a new APK always installs over the old one.
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
-        versionName '1.21.0'
+        versionName '1.22.0'
     }
 
     signingConfigs {
         release {
-            // A fixed key kept in the repository, so every build is signed the same way
-            // and updates install over older versions without losing your subjects.
-            storeFile file('../study-colors.keystore')
-            storePassword 'studycolors'
+            // The signing key is NOT in this repository. The GitHub build writes it from two secrets
+            // (SIGNING_KEYSTORE_B64 and SIGNING_PASSWORD), so only you can sign updates.
+            storeFile file(System.getenv('SIGNING_KEYSTORE') ?: '../signing.keystore')
+            storePassword System.getenv('SIGNING_PASSWORD') ?: ''
             keyAlias 'studycolors'
-            keyPassword 'studycolors'
+            keyPassword System.getenv('SIGNING_PASSWORD') ?: ''
         }
     }
 

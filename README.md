@@ -61,17 +61,15 @@ Then raise `versionName` in `app/build.gradle`, commit and push.
 | `app/src/main/assets/android-shim.js` | Connects the page to Android (notifications, backup files, bar colors) |
 | `app/src/main/java/.../MainActivity.java` | The Android screen that shows the page |
 | `app/src/main/res/` | Icon, colors and theme |
-| `study-colors.keystore` | The signing key (see below) |
 | `.github/workflows/build.yml` | Builds the APK on GitHub |
 | `sync-from-desktop.sh` | Copies the newest desktop page here |
 
 ## About the signing key
 
-Android only installs an update if it is signed with the same key as the
-installed version. So the key is kept in this repository, which makes every
-build update the previous one without losing your data. Because the key is
-public, this is meant for personal use and sideloading, not for publishing on
-the Play Store. For the Play Store, make a private key and keep it out of Git.
+Android only installs an update if it is signed with the same key as the installed version. The key is
+**not** in this repository: the GitHub build writes it from two secrets, `SIGNING_KEYSTORE_B64` and
+`SIGNING_PASSWORD` (Settings > Secrets and variables > Actions). Keep a copy of the key file somewhere safe.
+If it is lost, the app has to be uninstalled and installed again.
 
 ## Licenses
 
@@ -97,7 +95,6 @@ study-colors-android/
 ├── .github/workflows/build.yml   Builds StudyColors.apk on GitHub
 ├── sync-from-desktop.sh      Copies the newest page from the desktop repo
 ├── app/build.gradle, build.gradle, settings.gradle, gradle.properties
-└── study-colors.keystore     Signing key for personal installs (not for the Play Store)
 ```
 
 ## Privacy

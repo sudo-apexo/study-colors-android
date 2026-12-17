@@ -8,3 +8,5 @@ captures/
 *.apk
 
 app/src/main/assets/firebase-config.js
+*.keystore
+*.jks
